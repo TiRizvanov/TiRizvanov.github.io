@@ -120,32 +120,28 @@ data = list(type = "duckdb",
 
   <article class="project">
     <div class="media">
-      <a href="assets/dh-gpu-caffeine.png"><img src="assets/dh-gpu-caffeine.png" width="1400" height="1675" loading="lazy" alt="Above, a ball-and-stick model of caffeine inside a cloud of blue points sampled from its electron density, with an orange arrow on each atom for the force from the analytic B2PLYP gradient. Below, a bar chart of the time for the PT2 part of one B2PLYP gradient: for 16 water molecules, 56.2 s with NumPy and PySCF on 80 CPU threads, 12.5 s with C++ and MKL on 40 CPU cores and 0.58 s with dh_gpu on one V100 GPU, 96x and 21x faster; for 32 water molecules, 13.5 min, 1.8 min and 15.1 s, 54x and 7x faster"></a>
-      <p class="caption">Caffeine with the force on each atom from the analytic B2PLYP gradient, arrows drawn to scale, in a cloud sampled from its electron density. Below, the PT2 part of the gradient, its O(N<sup>5</sup>) step, with every run on the same cluster node: two Xeon Gold 6148 CPUs against one V100. The GPU results agree with the reference to within 2e-12, and the reference gradient with finite differences to 5e-8 hartree/bohr.</p>
+      <a href="assets/dh-gpu-caffeine.png"><img src="assets/dh-gpu-caffeine.png" width="1400" height="1508" loading="lazy" alt="Above, a ball-and-stick model of caffeine inside a cloud of blue points sampled from its electron density, with an orange arrow on each atom for the force from the analytic B2PLYP gradient. Below, a bar chart of the time for the PT2 part of one B2PLYP gradient: for 16 water molecules, 56.2 s with NumPy and PySCF on 80 CPU threads, 12.5 s with C++ and MKL on 40 CPU cores and 0.58 s with dh_gpu on one V100 GPU, 96x and 21x faster; for 32 water molecules, 13.5 min, 1.8 min and 15.1 s, 54x and 7x faster"></a>
+      <p class="caption">Caffeine with the force on each atom from the analytic B2PLYP gradient, drawn to scale, in a cloud sampled from its electron density. Below, the PT2 step for water clusters, every run on the same cluster node: two Xeon Gold 6148 CPUs against one V100. The GPU agrees with the reference to 2e-12, and the reference with finite differences to 5e-8 hartree/bohr.</p>
     </div>
     <div class="body">
       <p class="kicker">Author - solo project</p>
       <h3>dh_gpu</h3>
-      <p>Double-hybrid functionals such as B2PLYP add a second-order perturbation (PT2) term to DFT and rank among the most accurate density functionals, but that O(N<sup>5</sup>) term dominates their analytic gradient, the forces that drive a geometry optimization. I wrote it in CUDA: integral-derivative kernels specialized per angular-momentum class, a cuBLAS pair loop near the GPU's FP64 peak, and batching that fits the arrays into GPU memory. I then ported it into GPU4PySCF, which has no MP2 or double-hybrid gradients yet, with FP32, out-of-core and multi-GPU options.</p>
-<pre><code>from gpu4pyscf import dft
-from gpu4pyscf.mp import dfmp2
+      <p>Double hybrids such as B2PLYP are among the most accurate density functionals, but an O(N<sup>5</sup>) term dominates their gradient, the forces behind geometry optimization. I wrote it in CUDA, down to the integral kernels and a cuBLAS pair loop near the FP64 peak, and ported it to GPU4PySCF, which has no MP2 or double-hybrid gradients yet.</p>
+<pre><code>from gpu4pyscf import dft, mp
 
 b2plyp = '0.53*HF + 0.47*B88, 0.73*LYP'
-mf = dft.RKS(mol, xc=b2plyp).density_fit()
-mf.kernel()
-dh = dfmp2.DoubleHybrid(mf, c_os=0.27, c_ss=0.27)
-dh.kernel()
-de = dh.Gradients().kernel()  # on the GPU</code></pre>
+mf = dft.RKS(mol, xc=b2plyp).density_fit().run()
+dh = mp.dfmp2.DoubleHybrid(mf, c_os=0.27, c_ss=0.27)
+de = dh.run().Gradients().kernel()  # on the GPU</code></pre>
       <ul class="stats">
-        <li><b>96x</b> faster than the NumPy and PySCF reference on 80 CPU threads, for 16 waters</li>
-        <li><b>21x</b> faster than the same steps in C++ with MKL on 40 CPU cores</li>
-        <li><b>9.5 s</b> for the B2PLYP energy and complete gradient of 96 atoms on one H200, in GPU4PySCF</li>
+        <li><b>96x</b> faster than NumPy and PySCF on 80 CPU threads, for 16 waters</li>
+        <li><b>21x</b> faster than C++ with MKL on 40 CPU cores</li>
+        <li><b>9.5 s</b> for the energy and gradient of 96 atoms on one H200</li>
       </ul>
-      <p class="tags"><span>CUDA</span><span>C++</span><span>cuBLAS</span><span>cuSOLVER</span><span>Python</span><span>CuPy</span><span>PySCF</span><span>GPU4PySCF</span></p>
+      <p class="tags"><span>CUDA</span><span>C++</span><span>cuBLAS</span><span>Python</span><span>PySCF</span><span>GPU4PySCF</span></p>
       <p class="links">
         <a class="button primary" href="https://github.com/TiRizvanov/dh_gpu">View repository</a>
         <a class="button" href="https://github.com/TiRizvanov/gpu4pyscf-dh-gradients">GPU4PySCF port</a>
-        <span class="note">Preparing a contribution to GPU4PySCF</span>
       </p>
     </div>
   </article>
