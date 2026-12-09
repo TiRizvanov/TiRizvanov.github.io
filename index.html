@@ -116,8 +116,8 @@ runMosaicExport(spec = spec, specType = "json",
 
   <article class="project">
     <div class="media">
-      <a href="assets/sgx-gpu-scf-time.png"><img src="assets/sgx-gpu-scf-time.png" width="1400" height="720" loading="lazy" alt="Bar chart of the time to converge one Hartree-Fock calculation: for the protein chignolin, 6 h 2 min with pyscf.sgx on 80 CPU threads against 8.6 min with GPU4PySCF and sgx-gpu on one V100 GPU, 42x faster; for a cluster of 56 waters, 3 h 55 min against 3.6 min, 65x faster"></a>
-      <p class="caption">Hartree-Fock in the 6-31G* basis to the default convergence of 1e-9, both runs on the same cluster node: PySCF's sgX on two Xeon Gold 6148 CPUs (80 threads) against GPU4PySCF with our exchange on one V100, setup included. The energies agree to 4e-10 Ha.</p>
+      <a href="assets/sgx-gpu-chignolin.png"><img src="assets/sgx-gpu-chignolin.png" width="1400" height="1508" loading="lazy" alt="Above, a ray-traced model of the protein chignolin, a blue ribbon with its atoms as sticks, inside a cloud of blue points: a sample of the 384,925 grid points where exchange is evaluated, densest near the atoms. Below, a bar chart of the time to converge one Hartree-Fock calculation: for chignolin, 6 h 2 min with pyscf.sgx on 80 CPU threads against 8.6 min with GPU4PySCF and sgx-gpu on one V100 GPU, 42x faster; for a cluster of 56 waters, 3 h 55 min against 3.6 min, 65x faster"></a>
+      <p class="caption">Chignolin inside the grid pyscf.sgx integrates over: 1 in 10 of its 384,925 points, darker nearer an atom. Below, Hartree-Fock in the 6-31G* basis to the default convergence of 1e-9, each pair of runs on the same cluster node: PySCF's sgX on two Xeon Gold 6148 CPUs (80 threads) against GPU4PySCF with our exchange on one V100, setup included. The energies agree to 4e-10 Ha.</p>
     </div>
     <div class="body">
       <p class="kicker">Team project - Boston University CS599</p>
