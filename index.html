@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timur Rizvanov</title>
-<meta name="description" content="Timur Rizvanov - open-source scientific software and machine learning for chemistry and biology: dbVisuals, rDeckgl, rMosaic, dbverse, sgx-gpu, PRSGuard, ProtocolOS.">
+<meta name="description" content="Timur Rizvanov - open-source scientific software and machine learning for chemistry and biology: dbVisuals, sgx-gpu, rDeckgl, rMosaic, dbverse, PRSGuard, ProtocolOS.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -45,6 +45,34 @@
         <a class="button" href="https://dbverse-org.github.io/dbVisuals/">Docs</a>
         <a class="button" href="https://dbvisuals.pages.dev">Web app</a>
         <span class="note">In CRAN review; manuscript in preparation</span>
+      </p>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="media">
+      <a href="assets/sgx-gpu-chignolin.png"><img src="assets/sgx-gpu-chignolin.png" width="1400" height="1508" loading="lazy" alt="Above, a ray-traced model of the protein chignolin, a blue ribbon with its atoms as sticks, inside a cloud of blue points: a sample of the 384,925 grid points where exchange is evaluated, densest near the atoms. Below, a bar chart of the time to converge one Hartree-Fock calculation: for chignolin, 6 h 2 min with pyscf.sgx on 80 CPU threads against 8.6 min with GPU4PySCF and sgx-gpu on one V100 GPU, 42x faster; for a cluster of 56 waters, 3 h 55 min against 3.6 min, 65x faster"></a>
+      <p class="caption">Chignolin inside the grid pyscf.sgx integrates over: 1 in 10 of its 384,925 points, darker nearer an atom. Below, Hartree-Fock in the 6-31G* basis to the default convergence of 1e-9, each pair of runs on the same cluster node: PySCF's sgX on two Xeon Gold 6148 CPUs (80 threads) against GPU4PySCF with our exchange on one V100, setup included. The energies agree to 4e-10 Ha.</p>
+    </div>
+    <div class="body">
+      <p class="kicker">Lead developer and maintainer - team project</p>
+      <h3>sgx-gpu</h3>
+      <p>Seminumerical exchange (sgX) builds the Hartree-Fock exchange matrix on a grid of points instead of from four-center integrals. We wrote PySCF's sgX in CUDA, with integral and density screening, kernels specialized per shell-pair type and reuse between SCF iterations, and made it a one-line drop-in for PySCF and GPU4PySCF calculations.</p>
+<pre><code>import sgx_gpu
+from gpu4pyscf import scf
+
+mf = scf.RHF(mol)
+mf = sgx_gpu.sgx_gpu_fit(mf)
+mf.kernel()  # exchange on the GPU</code></pre>
+      <ul class="stats">
+        <li><b>42x</b> faster than pyscf.sgx on 80 CPU threads, for the protein chignolin</li>
+        <li><b>65x</b> faster for a cluster of 56 waters (168 atoms)</li>
+        <li><b>4e-10 Ha</b> largest energy difference from pyscf.sgx</li>
+      </ul>
+      <p class="tags"><span>CUDA</span><span>C++</span><span>cuBLAS</span><span>Python</span><span>PySCF</span><span>GPU4PySCF</span></p>
+      <p class="links">
+        <a class="button primary" href="https://github.com/TiRizvanov/sgx-gpu">View repository</a>
+        <span class="note">Preparing a contribution to GPU4PySCF</span>
       </p>
     </div>
   </article>
@@ -110,34 +138,6 @@ runMosaicExport(spec = spec, specType = "json",
         <a class="button primary" href="https://github.com/dbverse-org/dbverse">View repository</a>
         <a class="button" href="https://doi.org/10.64898/2026.08.09.743742">Preprint</a>
         <a class="button" href="https://dbverse-org.github.io/dbverse/">Docs</a>
-      </p>
-    </div>
-  </article>
-
-  <article class="project">
-    <div class="media">
-      <a href="assets/sgx-gpu-chignolin.png"><img src="assets/sgx-gpu-chignolin.png" width="1400" height="1508" loading="lazy" alt="Above, a ray-traced model of the protein chignolin, a blue ribbon with its atoms as sticks, inside a cloud of blue points: a sample of the 384,925 grid points where exchange is evaluated, densest near the atoms. Below, a bar chart of the time to converge one Hartree-Fock calculation: for chignolin, 6 h 2 min with pyscf.sgx on 80 CPU threads against 8.6 min with GPU4PySCF and sgx-gpu on one V100 GPU, 42x faster; for a cluster of 56 waters, 3 h 55 min against 3.6 min, 65x faster"></a>
-      <p class="caption">Chignolin inside the grid pyscf.sgx integrates over: 1 in 10 of its 384,925 points, darker nearer an atom. Below, Hartree-Fock in the 6-31G* basis to the default convergence of 1e-9, each pair of runs on the same cluster node: PySCF's sgX on two Xeon Gold 6148 CPUs (80 threads) against GPU4PySCF with our exchange on one V100, setup included. The energies agree to 4e-10 Ha.</p>
-    </div>
-    <div class="body">
-      <p class="kicker">Team project - Boston University CS599</p>
-      <h3>sgx-gpu</h3>
-      <p>Seminumerical exchange (sgX) builds the Hartree-Fock exchange matrix on a grid of points instead of from four-center integrals. We wrote PySCF's sgX in CUDA, with integral and density screening, kernels specialized per shell-pair type and reuse between SCF iterations, and made it a one-line drop-in for PySCF and GPU4PySCF calculations.</p>
-<pre><code>import sgx_gpu
-from gpu4pyscf import scf
-
-mf = scf.RHF(mol)
-mf = sgx_gpu.sgx_gpu_fit(mf)
-mf.kernel()  # exchange on the GPU</code></pre>
-      <ul class="stats">
-        <li><b>42x</b> faster than pyscf.sgx on 80 CPU threads, for the protein chignolin</li>
-        <li><b>65x</b> faster for a cluster of 56 waters (168 atoms)</li>
-        <li><b>4e-10 Ha</b> largest energy difference from pyscf.sgx</li>
-      </ul>
-      <p class="tags"><span>CUDA</span><span>C++</span><span>cuBLAS</span><span>Python</span><span>PySCF</span><span>GPU4PySCF</span></p>
-      <p class="links">
-        <a class="button primary" href="https://github.com/TiRizvanov/sgx-gpu">View repository</a>
-        <span class="note">Preparing a contribution to GPU4PySCF</span>
       </p>
     </div>
   </article>
